@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import bcrypt from "bcryptjs";
 
 const userSchema = mongoose.Schema({
     email: {
@@ -16,7 +17,7 @@ const userSchema = mongoose.Schema({
     },
     fullName: {
         type: String,
-        reuired: [true, "fullName is required"]
+        required: [true, "fullName is required"]
     },
     role: {
         type: String,
@@ -24,6 +25,18 @@ const userSchema = mongoose.Schema({
         default: "Buyer"
     }
 })
+
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) {
+        return;
+    }
+    const hashedPassword = await bcrypt.hash(this.password, 10);
+    this.password = hashedPassword;
+});
+
+userSchema.methods.comparePassword = async function (enteredPassword) {
+    return await bcrypt.compare(enteredPassword, this.password);
+}
 
 const userModel = mongoose.model("user", userSchema);
 
