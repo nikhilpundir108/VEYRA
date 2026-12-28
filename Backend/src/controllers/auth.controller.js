@@ -11,7 +11,7 @@ async function sendTokenResponse(user, res, message) {
 }
 
 export const register = async (req, res) => {
-    const { email, contact, password, fullName } = req.body;
+    const { email, contact, password, fullName, isSeller } = req.body;
 
     try {
         const existingUser = await userModel.findOne({ $or: [{ email }, { contact }] });
@@ -24,7 +24,8 @@ export const register = async (req, res) => {
             email,
             contact,
             password,
-            fullName
+            fullName,
+            role: isSeller ? "seller" : "buyer"
         });
 
         await sendTokenResponse(newUser, res, "User registered successfully");
