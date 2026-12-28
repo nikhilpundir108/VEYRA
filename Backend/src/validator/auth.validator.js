@@ -4,7 +4,7 @@ function validateRequest(req, res, next) {
     const err = validationResult(req);
 
     if (!err.isEmpty()) {
-        res.status(400).json({ errors: err.array() });
+        return res.status(400).json({ errors: err.array() });
     }
 
     next();

@@ -8,7 +8,7 @@ const authApiInstance = axios.create({
     // },
 });
 
-export const register = async ({ email, password, fullname, contact, isSeller }) => {
-    const response = await authApiInstance.post('/register', { email, password, fullname, contact, isSeller });
+export const register = async ({ email, password, fullName, contact, isSeller }) => {
+    const response = await authApiInstance.post('/register', { email, password, fullName, contact, isSeller });
     return response.data;
 }

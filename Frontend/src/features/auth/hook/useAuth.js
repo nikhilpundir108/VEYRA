@@ -1,10 +1,29 @@
-import { setError, setLoading, setUser } from "../features/auth/state/auth.slice";
-import { register } from "../features/auth/service/auth.api";
+import { useDispatch } from "react-redux";
+import { setError, setLoading, setUser } from "../state/auth.slice";
+import { register } from "../service/auth.api";
 
 export const useAuth = () => {
-    async function handleUser({ email, password, fullname, contact, isSeller = false }) {
-        const data = await register({ email, password, fullname, contact, isSeller });
-        dispatch(setUser(data));
+    const dispatch = useDispatch();
+
+    async function handleRegister({ email, password, fullName, contact, isSeller = false }) {
+        dispatch(setLoading(true));
+        dispatch(setError(null));
+        try {
+            const data = await register({ email, password, fullName, contact, isSeller });
+            dispatch(setUser(data.user ?? data));
+            return data;
+        } catch (err) {
+            const message =
+                err?.response?.data?.message ||
+                err?.response?.data?.errors?.[0]?.msg ||
+                err?.message ||
+                "Registration failed. Please try again.";
+            dispatch(setError(message));
+            throw new Error(message, { cause: err });
+        } finally {
+            dispatch(setLoading(false));
+        }
     }
-    return { handleUser };
+
+    return { handleRegister };
 };

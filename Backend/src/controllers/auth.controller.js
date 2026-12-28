@@ -20,12 +20,12 @@ export const register = async (req, res) => {
             return res.status(400).json({ message: "User with this email or contact already exists" });
         }
 
-        const newUser = new userModel.create({
+        const newUser = await userModel.create({
             email,
             contact,
             password,
             fullName,
-            role: isSeller ? "seller" : "buyer"
+            role: isSeller ? "Seller" : "Buyer"
         });
 
         await sendTokenResponse(newUser, res, "User registered successfully");
